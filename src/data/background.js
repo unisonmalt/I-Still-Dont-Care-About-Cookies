@@ -244,6 +244,11 @@ function blockUrlCallback(d) {
 
   if (tabList[d.tabId] && d.url) {
     const cleanURL = d.url.split("?")[0];
+    // After a redirect the tab can still have the old hostname (Firefox),
+    // so exceptions also check the page that made the request.
+    const hostLevels = tabList[d.tabId].host_levels.concat(
+      getPreparedTab({ url: d.documentUrl || d.initiator || "" }).host_levels
+    );
 
     // To shorten the checklist, many filters are grouped by keywords
 
@@ -258,13 +263,10 @@ function blockUrlCallback(d) {
           ) {
             // Check for exceptions
 
-            if (groupFilters[i].e && tabList[d.tabId].host_levels.length > 0) {
-              for (const level in tabList[d.tabId].host_levels) {
+            if (groupFilters[i].e) {
+              for (const level in hostLevels) {
                 for (const exception in groupFilters[i].e) {
-                  if (
-                    groupFilters[i].e[exception] ==
-                    tabList[d.tabId].host_levels[level]
-                  ) {
+                  if (groupFilters[i].e[exception] == hostLevels[level]) {
                     return { cancel: false };
                   }
                 }
@@ -288,13 +290,10 @@ function blockUrlCallback(d) {
       ) {
         // Check for exceptions
 
-        if (groupFilters[i].e && tabList[d.tabId].host_levels.length > 0) {
-          for (const level in tabList[d.tabId].host_levels) {
+        if (groupFilters[i].e) {
+          for (const level in hostLevels) {
             for (const exception in groupFilters[i].e) {
-              if (
-                groupFilters[i].e[exception] ==
-                tabList[d.tabId].host_levels[level]
-              ) {
+              if (groupFilters[i].e[exception] == hostLevels[level]) {
                 return { cancel: false };
               }
             }

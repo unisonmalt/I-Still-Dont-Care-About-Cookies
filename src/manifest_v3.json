@@ -43,5 +43,15 @@
         "path": "rules.json"
       }
     ]
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["data/js/dpgPrivacyGate.js"],
+      "matches": [
+        "https://myprivacy.dpgmedia.nl/*",
+        "https://myprivacy.dpgmedia.be/*",
+        "https://myprivacy.autoweek.nl/*"
+      ]
+    }
+  ]
 }

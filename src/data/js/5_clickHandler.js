@@ -688,21 +688,14 @@ function getSelector(host) {
     case "myprivacy.dpgmedia.nl":
     case "myprivacy.dpgmedia.be":
     case "myprivacy.autoweek.nl": {
-      const root = _id("pg-host-shadow-root").shadowRoot;
-
-      const configureButton = _sl("#pg-configure-btn", root);
-      if (configureButton) {
-        configureButton.click();
+      // The gate ignores untrusted clicks, so it is handled in the page context
+      if (!_id("isdcac-dpg")) {
+        const script = document.createElement("script");
+        script.id = "isdcac-dpg";
+        script.src = chrome.runtime.getURL("data/js/dpgPrivacyGate.js");
+        document.documentElement.appendChild(script);
       }
-
-      const socialMediaToggle = _sl(
-        "#purpose-row-SOCIAL_MEDIA #toggle input[type='checkbox']",
-        root
-      );
-      if (!socialMediaToggle) return "";
-
-      socialMediaToggle.checked = true;
-      return _sl("#pg-save-preferences-btn", root);
+      return "";
     }
     case "money.pl":
     case "open.fm":
